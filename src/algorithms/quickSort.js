@@ -1,25 +1,23 @@
-export function getQuickSortSteps(inputArray) {
-    const arr = [...inputArray];
-    const steps = [];
+function runQuickSort(array, onStep) {
     const sorted = new Set();
-    const n = arr.length;
+    const n = array.length;
 
     function partition(low, high){
-        const pivotalVal = arr[high];
+        const pivotalVal = array[high];
         let i = low - 1;
 
         for (let j = low; j < high; j++){
-            steps.push({ array: [...arr], comparing: [j, high], swapping: [], pivot: high, sorted: [...sorted] });
+            onStep?.({ array: [...array], comparing: [j, high], swapping: [], pivot: high, sorted: [...sorted] });
 
             // move values smaller than the pivot to the left partition
-            if (arr[j] < pivotalVal){
+            if (array[j] < pivotalVal){
                 i++;
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-                steps.push({ array: [...arr], comparing: [], swapping: [i, j], pivot: high, sorted: [...sorted]});
+                [array[i], array[j]] = [array[j], array[i]];
+                onStep?.({ array: [...array], comparing: [], swapping: [i, j], pivot: high, sorted: [...sorted]});
             }
         }
-        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
-        steps.push({ array:[...arr], comparing: [], swapping: [i + 1, high], pivot: i + 1, sorted: [...sorted] });
+        [array[i + 1], array[high]] = [array[high], array[i + 1]];
+        onStep?.({ array:[...array], comparing: [], swapping: [i + 1, high], pivot: i + 1, sorted: [...sorted] });
         return i + 1;
     }
     function quickSortHelper(low, high){
@@ -34,6 +32,16 @@ export function getQuickSortSteps(inputArray) {
         }
     }
     quickSortHelper(0, n - 1);
-    steps.push({ array: [...arr], comparing: [], swapping: [], sorted: Array.from({ length: n }, (_, i) => i) });
+    onStep?.({ array: [...array], comparing: [], swapping: [], sorted: Array.from({ length: n }, (_, i) => i) });
+    return array;
+}
+
+export function sortQuick(array) {
+    return runQuickSort(array, null)
+}
+
+export function getQuickSortSteps(inputArray) {
+    const steps = [];
+    runQuickSort([...inputArray], (step) => steps.push(step));
     return steps;
 }

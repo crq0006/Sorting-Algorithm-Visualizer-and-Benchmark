@@ -1,39 +1,37 @@
-export function getMergeSortSteps(inputArray) {
-    const arr = [...inputArray];
-    const steps = [];
-    const n = arr.length;
+function runMergeSort(array, onStep) {
+    const n = array.length;
 
     function merge(left, mid, right) {
-        const leftArr = arr.slice(left, mid + 1);
-        const rightArr = arr.slice(mid + 1, right + 1);
+        const leftArr = array.slice(left, mid + 1);
+        const rightArr = array.slice(mid + 1, right + 1);
         let i = 0;
         let j = 0;
         let k = left;
 
         while (i < leftArr.length && j < rightArr.length) {
-            steps.push({ array: [...arr], comparing: [left + i, mid + 1 + j], swapping: [], sorted: [] });
+            onStep?.({ array: [...array], comparing: [left + i, mid + 1 + j], swapping: [], sorted: [] });
 
             if (leftArr[i] <= rightArr[j]) {
-                arr[k] = leftArr[i];
+                array[k] = leftArr[i];
                 i++;
             } else {
-                arr[k] = rightArr[j];
+                array[k] = rightArr[j];
                 j++;
             }
-            steps.push({ array: [...arr], comparing: [], swapping: [k], sorted: [] });
+            onStep?.({ array: [...array], comparing: [], swapping: [k], sorted: [] });
             k++;
         }
 
         while (i < leftArr.length) {
-            arr[k] = leftArr[i];
-            steps.push({ array: [...arr], comparing: [], swapping: [k], sorted: [] });
+            array[k] = leftArr[i];
+            onStep?.({ array: [...array], comparing: [], swapping: [k], sorted: [] });
             i++;
             k++;
         }
 
         while (j < rightArr.length) {
-            arr[k] = rightArr[j];
-            steps.push({ array: [...arr], comparing: [], swapping: [k], sorted: [] });
+            array[k] = rightArr[j];
+            onStep?.({ array: [...array], comparing: [], swapping: [k], sorted: [] });
             j++;
             k++;
         }
@@ -50,11 +48,21 @@ export function getMergeSortSteps(inputArray) {
     if (n > 0) {
         mergeSortHelper(0, n - 1);
     }
-    steps.push({
-        array: [...arr],
+    onStep?.({
+        array: [...array],
         comparing: [],
         swapping: [],
         sorted: Array.from({ length: n }, (_, i) => i)
     });
+    return array;
+}
+
+export function sortMerge(array) {
+    return runMergeSort(array, null)
+}
+
+export function getMergeSortSteps(inputArray) {
+    const steps = [];
+    runMergeSort([...inputArray], (step) => steps.push(step));
     return steps;
 }
