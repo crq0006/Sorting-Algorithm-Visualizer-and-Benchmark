@@ -20,8 +20,8 @@ The project implements five sorting algorithms:
 - Color-coded comparisons, swaps, and sorted elements.
 - Adjustable array sizes, value ranges, and animation speeds.
 - Side-by-side comparison of two sorting algorithms.
-- Automated performance benchmarking.
-- Performance charts comparing execution times and algorithm efficiency.
+- Command-line performance benchmarking.
+- Performance charts (planned; not yet connected to benchmark results).
 
 ## Technologies Used
 
@@ -31,7 +31,7 @@ The project implements five sorting algorithms:
 | React | Frontend framework and UI management |
 | Vite | Development environment and build tool |
 | HTML5 Canvas | Sorting visualization |
-| Chart.js | Benchmark data visualization |
+| Chart.js | Planned benchmark data visualization |
 | Git / GitHub | Version control and collaboration |
 
 ## Repository Structure
@@ -178,6 +178,39 @@ The `type` option supports `random` (the default), `sorted`, `reversed`, and
 The size must be a non-negative safe integer, and invalid bounds or types throw
 a `RangeError`.
 
+## Benchmarking
+
+Run a simple benchmark of all five algorithms from the project root:
+
+```bash
+npm run benchmark
+```
+
+By default, this uses one random array of 100 integers, warms each algorithm up
+once, and records five runs. It prints each algorithm's median execution time
+in milliseconds. Array copying and visualization-step recording are excluded
+from the timed section, and each result is checked for correctness.
+
+The benchmark can also be called from code:
+
+```js
+import { runBenchmark } from './src/benchmarking/benchmark.js'
+
+const results = runBenchmark({
+  size: 200,
+  type: 'duplicate-heavy',
+  min: 1,
+  max: 500,
+  runs: 10,
+})
+```
+
+Available array types are `random`, `sorted`, `reversed`, and `duplicate-heavy`.
+This initial benchmark runs synchronously and reports one input size/type per
+run; it does not yet display results in the application UI or a chart. Quick
+Sort uses the last element as its pivot, so large sorted or reversed inputs can
+be very slow.
+
 ## Testing
 
 Run these commands from the project root after installing dependencies with
@@ -189,16 +222,17 @@ Run the complete automated test suite:
 npm test
 ```
 
-The test suite checks all five sorting algorithms and the array generator. It
-covers sorting edge cases (including empty, single-element, reversed, and
-duplicate-containing arrays), generated array types and bounds, and invalid
-generator input.
+The test suite checks all five sorting algorithms, the array generator, and
+the benchmark's timing result shape and input validation. It covers sorting
+edge cases (including empty, single-element, reversed, and duplicate-containing
+arrays), generated array types and bounds, and invalid generator input.
 
 To run tests for one area only:
 
 ```bash
 node --test test/algorithms.test.js
 node --test test/arrayGenerator.test.js
+node --test test/benchmark.test.js
 ```
 
 The suite currently tests the algorithm and data modules; it does not test the
